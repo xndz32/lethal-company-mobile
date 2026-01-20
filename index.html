@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Lethal Mobile - Procedural</title>
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #000; font-family: 'Courier New', Courier, monospace; user-select: none; -webkit-user-select: none; }
+        
+        /* Renderização estilo Retro/Pixelado */
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* --- HUD (Interface) --- */
+        #ui-layer {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;
+            box-shadow: inset 0 0 150px rgba(0,0,0,0.9); /* Vinheta escura */
+        }
+
+        /* Status (Vida/Stamina/Peso) */
+        .hud-top-left {
+            position: absolute; top: 20px; left: 20px;
+            display: flex; flex-direction: column; gap: 5px;
+        }
+        
+        #stamina-bar-bg {
+            width: 150px; height: 10px; background: #333; border: 1px solid #555; transform: skewX(-15deg);
+        }
+        #stamina-bar { width: 100%; height: 100%; background: #ff9d00; transition: width 0.1s; }
+        
+        #stats-text { color: #ff9d00; font-size: 14px; font-weight: bold; text-shadow: 1px 1px 0 #000; }
+        #loot-text { color: #00ff00; font-size: 14px; font-weight: bold; margin-top: 5px; }
+
+        /* Scanner */
+        #scan-message {
+            position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%);
+            color: #00ff00; font-size: 16px; font-weight: bold; text-align: center;
+            opacity: 0; transition: opacity 0.3s; pointer-events: none;
+        }
+
+        /* Aviso de Monstro */
+        #danger-alert {
+            position: absolute; top: 20%; left: 50%; transform: translateX(-50%);
+            color: red; font-size: 20px; font-weight: bold; opacity: 0;
+            animation: blink 0.5s infinite; display: none;
+        }
+        @keyframes blink { 0% {opacity:0} 50% {opacity:1} 100% {opacity:0} }
+
+        /* --- CONTROLES --- */
+        .control-btn {
+            position: absolute; pointer-events: auto;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(2px);
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-weight: bold; user-select: none;
+        }
+        .control-btn:active { background: rgba(255, 165, 0, 0.4); border-color: orange; }
+
+        /* Botões de Andar (Setas) */
+        #btn-up { bottom: 120px; left: 30px; width: 70px; height: 70px; border-radius: 10px; font-size: 30px; }
+        #btn-down { bottom: 30px; left: 30px; width: 70px; height: 70px; border-radius: 10px; font-size: 30px; }
+
+        /* Ações (Direita) */
+        #btn-grab { 
+            bottom: 40px; right: 40px; width: 90px; height: 90px; border-radius: 50%; 
+            border-color: #00ff00; color: #00ff00; font-size: 14px;
+        }
+        #btn-scan { 
+            bottom: 150px; right: 50px; width: 60px; height: 60px; border-radius: 50%; 
+            border-color: #00ffff; color: #00ffff; font-size: 10px;
+        }
+
+        /* Área de Toque para Olhar */
+        #touch-look-zone {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1; /* Atrás dos botões */
+        }
+        /* Botões ficam acima da zona de toque */
+        .control-btn { z-index: 10; }
+
+        #game-over {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: black; color: red; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; z-index: 100;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-over">
+        <h1>VOCÊ MORREU</h1>
+        <p>Motivo: Desmembramento</p>
+        <button onclick="location.reload()" style="padding:10px; margin-top:20px;">Tentar de Novo</button>
+    </div>
+
+    <div id="ui-layer">
+        <div class="hud-top-left">
+            <div id="stamina-bar-bg"><div id="stamina-bar"></div></div>
+            <div id="stats-text">PESO: 0 lb</div>
+            <div id="loot-text">VALOR: $0</div>
+        </div>
+
+        <div id="danger-alert">! ATIVIDADE HOSTIL !</div>
+        <div id="scan-message">SCANNING...</div>
+
+        <div id="touch-look-zone"></div>
+
+        <div id="btn-up" class="control-btn">▲</div>
+        <div id="btn-down" class="control-btn">▼</div>
+        
+        <div id="btn-scan" class="control-btn" onclick="triggerScan()">SCAN</div>
+        <div id="btn-grab" class="control-btn" onclick="tryInteract()">PEGAR</div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <script src="game.js"></script>
+
+</body>
+</html>
